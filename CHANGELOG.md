@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.1
+
+- Linux: network shares (a NAS mounted over NFS or SMB, sshfs) are no longer indexed, as Everything leaves network
+  drives out: walking one would index the whole server.
+
 ## 0.4.0
 
 PR7-IS runs on Linux (PR7-OS):

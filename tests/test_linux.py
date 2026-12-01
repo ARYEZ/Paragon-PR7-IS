@@ -118,9 +118,12 @@ def test_the_places_indexed_by_default(tmp_path):
     mounts = tmp_path / "mounts"
     mounts.write_text("sysfs /sys sysfs rw 0 0\nproc /proc proc rw 0 0\n/dev/nvme0n1p2 / ext4 rw 0 0\n"
                       "/dev/sda1 /media/ari/Photos\\040Drive exfat rw 0 0\ntmpfs /media/ari/ram tmpfs rw 0 0\n"
-                      "/dev/sdb1 /mnt/backup ext4 rw 0 0\n/dev/sdc1 /home/ari/inside btrfs rw 0 0\n")
+                      "/dev/sdb1 /mnt/backup ext4 rw 0 0\n/dev/sdc1 /home/ari/inside btrfs rw 0 0\n"
+                      "systemd-1 /mnt/nas/MOVIES autofs rw 0 0\n10.0.0.39:/mnt/user/MOVIES /mnt/nas/MOVIES nfs rw 0 0\n"
+                      "//nas/share /media/ari/share cifs rw 0 0\n")
     assert engine_mod.linux_places(str(mounts), home="/home/ari") == [
         "/home/ari", "/media/ari/Photos Drive", "/mnt/backup"]     # no /proc, /sys, RAM disks; home's mounts in it
+    # and no network shares (a NAS over NFS or SMB): Everything leaves network drives out too
 
 
 @linux

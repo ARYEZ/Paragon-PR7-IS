@@ -30,6 +30,9 @@ from .index import Index
 PSEUDO_FS = {"proc", "sysfs", "devtmpfs", "devpts", "tmpfs", "cgroup", "cgroup2", "securityfs", "pstore", "bpf",
              "debugfs", "tracefs", "configfs", "fusectl", "mqueue", "hugetlbfs", "autofs", "binfmt_misc", "efivarfs",
              "squashfs", "overlay", "nsfs", "ramfs", "rpc_pipefs", "fuse.portal", "fuse.gvfsd-fuse"}
+# Network shares (a NAS over NFS / SMB, sshfs): Everything leaves network drives out by default, and walking a NAS
+# share would index the whole server (and inotify sees none of its changes from other machines).
+NETWORK_FS = {"nfs", "nfs4", "cifs", "smb3", "smbfs", "fuse.sshfs", "fuse.rclone", "9p", "ceph", "glusterfs"}
 
 CACHE_VERSION = 2
 
@@ -69,7 +72,7 @@ def is_admin() -> bool:
 
 def linux_places(mounts: str = "/proc/mounts", home: str | None = None) -> list[str]:
     """Linux's version of "every fixed drive": your home folder, and data drives mounted under /media or /mnt (real
-    file systems only; /proc, /sys and the like aren't files)."""
+    file systems only; /proc, /sys and the like aren't files; network shares are left out, as Everything does)."""
     out = [home or os.path.expanduser("~")]
     try:
         lines = open(mounts, encoding="utf-8").read().splitlines()
@@ -80,7 +83,7 @@ def linux_places(mounts: str = "/proc/mounts", home: str | None = None) -> list[
         if len(parts) < 3:
             continue
         where = parts[1].replace("\\040", " ")
-        if parts[2] in PSEUDO_FS or not where.startswith(("/media/", "/mnt/")):
+        if parts[2] in PSEUDO_FS or parts[2] in NETWORK_FS or not where.startswith(("/media/", "/mnt/")):
             continue
         if not any(where == p or where.startswith(p.rstrip("/") + "/") for p in out):
             out.append(where)
