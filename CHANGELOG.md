@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.2
+
+- The family list (`family.py`) knows the newest Paragon app: PR7-H (batch renamer and media manager),
+  so links between the apps and the PR7-U offer find it.
+
 ## 0.4.1
 
 - Linux: network shares (a NAS mounted over NFS or SMB, sshfs) are no longer indexed, as Everything leaves network
